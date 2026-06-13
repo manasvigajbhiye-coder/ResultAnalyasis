@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quantum Analytics Pro - Academic Suite</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+</head>
+<body>
+    <div class="app-glass-container">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="user-badge">
+                    <div class="avatar">👨‍💻</div>
+                    <div class="user-info">
+                        <span id="userDisplay" class="truncate">Loading...</span>
+                        <div class="status-indicator-wrapper">
+                            <span id="cloudStatus" class="status-dot-text">● Ready</span>
+                        </div>
+                        <button id="logoutBtn" class="logout-btn">Sign Out 🚪</button>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="glass-line">
+
+            <div class="profile-management-deck">
+                <h3>👥 Student Registry</h3>
+                <div class="profile-selector-wrapper">
+                    <select id="studentProfileSelector">
+                        <option value="" disabled selected>Select a student...</option>
+                    </select>
+                </div>
+                
+                <div class="add-student-form" id="adminStudentForm">
+                    <input type="text" id="newStudentName" placeholder="Full Name">
+                    <input type="text" id="newStudentRoll" placeholder="Roll Number">
+                    <input type="text" id="newStudentBranch" placeholder="Branch / Standard">
+                    <button type="button" id="createStudentBtn" class="neon-btn primary" style="margin-top:0.5rem; padding:0.5rem;">➕ Add Student</button>
+                </div>
+
+                <div id="batchImportDropzone" class="import-dropzone">
+                    <div class="dropzone-content">
+                        <span>📥 Bulk Upload CSV / JSON</span>
+                    </div>
+                    <input type="file" id="bulkFileInput" accept=".csv, .json" style="display: none;">
+                </div>
+            </div>
+
+            <hr class="glass-line">
+
+            <div id="academicContextSection" class="subject-section disabled-state">
+                <h3>📅 Academic Scope</h3>
+                <div style="display: flex; gap: 0.5rem; margin-bottom: 0.75rem;">
+                    <select id="semesterSelector" style="width: 50%;">
+                        <option value="Semester 1">Semester 1</option>
+                        <option value="Semester 2">Semester 2</option>
+                        <option value="Semester 3">Semester 3</option>
+                        <option value="Semester 4">Semester 4</option>
+                    </select>
+                    <select id="examSelector" style="width: 50%;">
+                        <option value="Mid-Term">Mid-Term</option>
+                        <option value="Finals">Finals</option>
+                        <option value="Mock Test">Mock Test</option>
+                    </select>
+                </div>
+
+                <h3>📚 Subject Marks Entry</h3>
+                <div class="add-subject-box" id="adminSubjectBox">
+                    <input type="text" id="newSubjectNameInput" placeholder="Subject Name">
+                    <button type="button" id="addSubjectBtn">➕</button>
+                </div>
+                <form id="resultForm" onsubmit="return false;">
+                    <div id="dynamicSubjectsContainer"></div>
+                </form>
+            </div>
+        </aside>
+
+        <main class="main-workspace">
+            <header class="workspace-header">
+                <div>
+                    <h1 class="gradient-text" id="workspaceTitle">Performance Analytics Engine</h1>
+                    <p class="subtitle" id="workspaceMeta">Select or register a student profile to begin initialization</p>
+                </div>
+                <div class="export-button-deck" style="display: flex; gap: 0.5rem;">
+                    <button id="downloadCsvBtn" class="neon-btn export">📊 Export CSV</button>
+                    <button id="downloadJsonBtn" class="neon-btn export">⚙️ Export JSON</button>
+                    <button id="downloadPdfBtn" class="neon-btn export">📥 Export Report Card</button>
+                </div>
+            </header>
+
+            <div id="reportArea" class="report-capture-frame">
+                <section class="stats-grid">
+                    <div class="glass-card stat-card glow-blue">
+                        <div class="card-icon">📊</div>
+                        <div>
+                            <h4>Aggregated Score</h4>
+                            <p id="totalDisplay">0 / 0</p>
+                        </div>
+                    </div>
+                    <div class="glass-card stat-card glow-purple">
+                        <div class="card-icon">📈</div>
+                        <div>
+                            <h4>Average / CGPA</h4>
+                            <p id="percentageDisplay">0.0% (0.00)</p>
+                        </div>
+                    </div>
+                    <div class="glass-card stat-card glow-emerald">
+                        <div class="card-icon">🏆</div>
+                        <div>
+                            <h4>Status & Rating</h4>
+                            <p id="gradeDisplay">-</p>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="stats-grid statistical-deck-row">
+                    <div class="glass-card stat-card glow-cyan">
+                        <div class="card-icon">🎯</div>
+                        <div>
+                            <h4>Peak Performance Axis</h4>
+                            <p id="highestDisplay" class="insight-text-small">-</p>
+                        </div>
+                    </div>
+                    <div class="glass-card stat-card glow-rose">
+                        <div class="card-icon">⚠️</div>
+                        <div>
+                            <h4>Vulnerability Axis</h4>
+                            <p id="lowestDisplay" class="insight-text-small">-</p>
+                        </div>
+                    </div>
+                    <div class="glass-card stat-card glow-amber">
+                        <div class="card-icon">🔮</div>
+                        <div>
+                            <h4>Trend Matrix</h4>
+                            <p id="trendDisplay" class="insight-text-small">Stable</p>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="stats-grid statistical-deck-row">
+                    <div class="glass-card" style="grid-column: span 2;">
+                        <h3 style="color: var(--neon-blue); margin-bottom: 0.5rem;">🧠 Predictive Guidance & Strategic Recommendations</h3>
+                        <p style="margin: 0.25rem 0; font-size: 0.9rem; color: var(--text-secondary);"><strong>Identified Weak Spots:</strong> <span id="weakSubjectsDisplay" style="color: var(--neon-danger);">None</span></p>
+                        <div id="suggestionDisplay" style="margin-top: 0.25rem; font-size: 0.9rem; line-height: 1.4;">Select a student profile to render analytical recommendations.</div>
+                    </div>
+                    <div class="glass-card">
+                        <h3 style="color: var(--neon-purple); margin-bottom: 0.5rem;">🎯 Target Vector</h3>
+                        <div style="display: flex; gap: 0.5rem; align-items: center; margin-top: 0.5rem;">
+                            <input type="number" id="targetPercentageInput" placeholder="Target %" min="1" max="100" style="width:65%; padding: 0.4rem;">
+                            <button type="button" id="calcTargetBtn" class="neon-btn primary" style="padding: 0.4rem; margin:0; font-size:0.8rem;">Forecast</button>
+                        </div>
+                        <p id="targetForecastDisplay" style="margin: 0.5rem 0 0 0; font-size: 0.8rem; color: var(--text-secondary); line-height: 1.2;">Enter a goal trajectory parameters.</p>
+                        
+                        <div style="margin-top: 1rem; background: rgba(0,0,0,0.3); border-radius: 20px; height: 10px; width: 100%; overflow: hidden; border: 1px solid var(--glass-border);">
+                            <div id="goalProgressBar" style="width: 0%; height: 100%; background: linear-gradient(90deg, #c084fc, #38bdf8); transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);"></div>
+                        </div>
+                        <small id="goalProgressPct" style="color: var(--text-secondary); font-size: 0.7rem; margin-top: 0.25rem; display: block; text-align: right;">Goal Alignment: 0%</small>
+                    </div>
+                </section>
+
+                <section class="glass-card visualization-deck">
+                    <div class="visualization-header">
+                        <h3 id="chartTitle">Current Exam Breakdown Axis</h3>
+                        <div class="toggle-switch-deck">
+                            <button type="button" class="view-toggle active" data-view="exam">Exam View</button>
+                            <button type="button" class="view-toggle" data-view="semester">Cross-Semester Trend</button>
+                        </div>
+                    </div>
+                    <div class="chart-wrapper">
+                        <canvas id="analyticsChart"></canvas>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
